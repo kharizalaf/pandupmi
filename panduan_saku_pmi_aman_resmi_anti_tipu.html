@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Panduan Saku PMI — Aman, Resmi, Anti-Tipu</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Styling ringan untuk kenyamanan mobile & animasi halus */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #f8fafc;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.12);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .tab-page {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .tab-page.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Accordion transition */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s ease-out;
+    }
+    .accordion-item.open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .accordion-chevron {
+      transition: transform 0.25s ease-out;
+    }
+    /* Custom scrollbar tipis */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    /* Toast notification */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- App Container (Mobile-first frame) -->
+  <div class="app-shell">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-brand-900 text-white px-4 py-3.5 shadow-md">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-500/20 border border-brand-500/40 flex items-center justify-center text-lg">
+            🛡️
+          </div>
+          <div>
+            <h1 class="text-base font-bold leading-tight tracking-tight">Panduan Saku PMI</h1>
+            <p class="text-[11px] text-emerald-200 font-medium">Aman • Resmi • Anti-Tipu</p>
+          </div>
+        </div>
+        <button onclick="switchTab('darurat')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm active:scale-95 transition flex items-center gap-1">
+          <span>🆘</span> Darurat
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-4 pt-4 pb-24 space-y-4">
+
+      <!-- =================================================================== -->
+      <!-- PAGE 1: BERANDA (5W+1H)                                             -->
+      <!-- =================================================================== -->
+      <section id="page-beranda" class="tab-page active space-y-4">
+
+        <!-- Hero Welcome Card -->
+        <div class="bg-gradient-to-br from-brand-800 to-teal-700 text-white rounded-2xl p-5 shadow-md relative overflow-hidden">
+          <div class="absolute -right-6 -bottom-6 text-8xl opacity-10 select-none pointer-events-none">✈️</div>
+          <span class="inline-block bg-white/15 backdrop-blur-sm text-emerald-100 text-[11px] font-semibold px-2.5 py-1 rounded-full mb-2.5">
+            Edisi "For Dummies" — Bahasa Santai
+          </span>
+          <h2 class="text-xl font-extrabold leading-snug mb-1.5">
+            Panduan Saku Kerja ke Luar Negeri — Aman, Resmi, Anti-Tipu
+          </h2>
+          <p class="text-sm text-emerald-100 leading-relaxed mb-4">
+            Semua aturan rumit dirangkum jadi poin praktis yang gampang dibaca. Cek dulu sebelum setor uang atau tanda tangan kontrak!
+          </p>
+
+          <!-- Synced Checklist Progress Summary -->
+          <div class="bg-white/10 border border-white/20 rounded-xl p-3.5 backdrop-blur-sm">
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span>Progres Kesiapan Berangkat</span>
+              <span id="home-progress-text" class="text-amber-300 font-bold">0% (0/16)</span>
+            </div>
+            <div class="w-full bg-black/25 rounded-full h-2.5 overflow-hidden">
+              <div id="home-progress-bar" class="bg-amber-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <button onclick="switchTab('checklist')" class="mt-2.5 w-full bg-white text-brand-900 font-bold text-xs py-2 rounded-lg shadow-sm active:scale-[0.99] transition">
+              Lanjutkan Checklist Keamanan →
+            </button>
+          </div>
+        </div>
+
+        <!-- 5W+1H Section Header -->
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Rangkuman Cepat 5W+1H</h3>
+            <p class="text-xs text-slate-500">Klik tiap kartu untuk baca penjelasannya</p>
+          </div>
+          <span class="text-[11px] font-semibold text-brand-700 bg-brand-50 px-2 py-1 rounded-md border border-brand-100">
+            1 Menit Paham
+          </span>
+        </div>
+
+        <!-- 5W+1H Accordion Cards -->
+        <div class="space-y-2.5" id="w5h1-list">
+          <!-- WHO -->
+          <div class="accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left active:bg-slate-50">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-lg shrink-0">👤</div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Who • Siapa</span>
+                  <h4 class="text-sm font-bold text-slate-900">Siapa yang boleh berangkat?</h4>
+                </div>
+              </div>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                <ul class="space-y-1.5 list-disc list-inside">
+                  <li><strong>WNI berusia minimal 18 tahun</strong>.</li>
+                  <li><strong>Sehat jasmani & rohani</strong> (tidak sedang hamil bagi skema tertentu).</li>
+                  <li>Punya <strong>sertifikat kompetensi kerja</strong> sesuai bidang.</li>
+                  <li>Terdaftar dan punya nomor <strong>BPJS Ketenagakerjaan</strong>.</li>
+                  <li>Punya dokumen lengkap dan izin keluarga sah.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- WHAT -->
+          <div class="accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left active:bg-slate-50">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg shrink-0">🛣️</div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">What • Apa</span>
+                  <h4 class="text-sm font-bold text-slate-900">Apa saja jalur resminya?</h4>
+                </div>
+              </div>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <strong class="text-slate-800">1. G to G (Pemerintah):</strong> Dikelola langsung oleh pemerintah (misal ke Korea Selatan, Jepang, Jerman).
+                </div>
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <strong class="text-slate-800">2. P to P (P3MI Resmi):</strong> Lewat perusahaan penempatan resmi yang terdaftar aktif di pemerintah.
+                </div>
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <strong class="text-slate-800">3. UKPS:</strong> Karyawan perusahaan di Indonesia yang ditugaskan ke cabang luar negeri.
+                </div>
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <strong class="text-slate-800">4. PMI Perseorangan:</strong> Khusus pekerja profesional/terampil yang sudah punya kontrak langsung (<em>bukan</em> sektor domestik/ART).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- WHERE -->
+          <div class="accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left active:bg-slate-50">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-lg shrink-0">📍</div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-purple-600">Where • Di Mana</span>
+                  <h4 class="text-sm font-bold text-slate-900">Di mana mengurusnya?</h4>
+                </div>
+              </div>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                Jangan urus lewat calo medsos! Mulai dari tempat resmi ini:
+                <ul class="mt-2 space-y-1.5 list-disc list-inside">
+                  <li><strong>Kantor Desa/Kelurahan:</strong> Urus surat izin keluarga & status perkawinan.</li>
+                  <li><strong>Disnaker / LTSA:</strong> Layanan Terpadu Satu Atap di Kota/Kabupaten.</li>
+                  <li><strong>BP3MI:</strong> Balai Pelayanan Pelindungan PMI di tingkat provinsi.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- WHEN -->
+          <div class="accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left active:bg-slate-50">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg shrink-0">⏰</div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600">When • Kapan</span>
+                  <h4 class="text-sm font-bold text-slate-900">Kapan status kita jadi legal?</h4>
+                </div>
+              </div>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                Sebelum kaki melangkah ke bandara, Anda wajib sudah:
+                <ul class="mt-2 space-y-1.5 list-disc list-inside">
+                  <li>Menandatangani <strong>Perjanjian Kerja</strong> resmi yang disahkan pemerintah.</li>
+                  <li>Memegang <strong>Visa Kerja</strong> (<em>ingat: bukan Visa Turis!</em>).</li>
+                  <li>Mengikuti <strong>OPP</strong> (Orientasi Pra Pemberangkatan).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- WHY -->
+          <div class="accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left active:bg-slate-50">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-lg shrink-0">🛡️</div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-teal-600">Why • Mengapa</span>
+                  <h4 class="text-sm font-bold text-slate-900">Mengapa wajib jalur resmi?</h4>
+                </div>
+              </div>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                Supaya <strong>negara hadir melindungi Anda</strong>. Jika terjadi pemutusan kontrak sepihak, gaji tidak dibayar, kecelakaan kerja, sakit, atau kekerasan, pekerja resmi dilindungi <strong>asuransi/BPJS Ketenagakerjaan</strong> dan langsung dibantu advokasinya oleh <strong>KBRI/KJRI</strong>.
+              </div>
+            </div>
+          </div>
+
+          <!-- HOW -->
+          <div class="accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left active:bg-slate-50">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-lg shrink-0">🪜</div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">How • Bagaimana</span>
+                  <h4 class="text-sm font-bold text-slate-900">Bagaimana alur singkatnya?</h4>
+                </div>
+              </div>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                <ol class="space-y-2 relative border-l-2 border-brand-200 ml-2 pl-4">
+                  <li><strong class="text-slate-800">Daftar</strong> di Disnaker atau P3MI resmi.</li>
+                  <li><strong class="text-slate-800">Seleksi & Cek Kesehatan</strong> (Medical Check-Up).</li>
+                  <li><strong class="text-slate-800">Pelatihan & Sertifikasi</strong> kompetensi kerja.</li>
+                  <li><strong class="text-slate-800">Urus Paspor & Visa Kerja</strong>.</li>
+                  <li><strong class="text-slate-800">Teken Kontrak Kerja & BPJS</strong>.</li>
+                  <li><strong class="text-slate-800">Ikut OPP</strong> (Orientasi Pra Pemberangkatan).</li>
+                  <li><strong class="text-brand-700 font-bold">Terbang Aman!</strong> ✈️</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payung Hukum Section -->
+        <div class="pt-2">
+          <h3 class="text-base font-bold text-slate-900 mb-1">Tameng Hukum Anda</h3>
+          <p class="text-xs text-slate-500 mb-2.5">Undang-undang utama yang melindungi PMI (klik untuk detail)</p>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            <div class="accordion-item bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 text-left active:bg-slate-50">
+                <span class="text-xs font-bold text-brand-900">📜 UU No. 18/2017 tentang PPMI</span>
+                <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                  Payung hukum tertinggi. Fokus utamanya adalah <strong>pelindungan</strong> (bukan sekadar kirim orang), memperbesar peran desa & pemda, dan memberi hukuman pidana berat bagi penempatan ilegal.
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 text-left active:bg-slate-50">
+                <span class="text-xs font-bold text-brand-900">🏛️ PP No. 59/2021</span>
+                <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                  Aturan pelaksana yang membagi tugas jelas antara Pemerintah Pusat, Daerah, Desa, hingga BP2MI (kini bertransformasi menjadi Kementerian P2MI).
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 text-left active:bg-slate-50">
+                <span class="text-xs font-bold text-brand-900">💸 Peraturan Zero Cost (BP2MI No. 9/2020)</span>
+                <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                  Membebaskan biaya penempatan bagi <strong>10 jabatan sektor domestik/tertentu</strong> (ART, baby sitter, caregiver, sopir keluarga, dll). Biaya ditanggung pemberi kerja/negara.
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3.5 text-left active:bg-slate-50">
+                <span class="text-xs font-bold text-brand-900">⚖️ UU No. 21/2007 tentang TPPO</span>
+                <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="accordion-content">
+                <div class="accordion-inner px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                  UU Pemberantasan Tindak Pidana Perdagangan Orang untuk menjerat calo/sindikat ilegal yang menipu, menjerat utang, atau mengeksploitasi pekerja.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- PAGE 2: CHECKLIST INTERAKTIF (LOCALSTORAGE)                         -->
+      <!-- =================================================================== -->
+      <section id="page-checklist" class="tab-page space-y-4">
+
+        <!-- Sticky Progress Card -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Checklist Aman & Dokumen</h2>
+              <p class="text-xs text-slate-500">Otomatis tersimpan di HP Anda</p>
+            </div>
+            <button onclick="openResetModal()" class="text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg border border-rose-200 transition active:scale-95">
+              Reset
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs font-bold mt-3 mb-1.5">
+            <span id="checklist-status-label" class="text-brand-700">Mulai centang satu per satu!</span>
+            <span id="checklist-progress-pct" class="text-slate-900">0%</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+            <div id="checklist-progress-bar" class="bg-brand-600 h-3 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="checklist-count-label" class="text-[11px] text-slate-500 mt-1.5 text-right">0 dari 16 item selesai</p>
+        </div>
+
+        <!-- Category Sub-Tabs -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-200/70 p-1 rounded-xl">
+          <button id="subtab-prosedur" onclick="switchChecklistSubtab('prosedur')" class="text-xs font-bold py-2.5 rounded-lg bg-white text-brand-900 shadow-sm transition">
+            A. Keamanan Prosedur (7)
+          </button>
+          <button id="subtab-dokumen" onclick="switchChecklistSubtab('dokumen')" class="text-xs font-bold py-2.5 rounded-lg text-slate-600 transition">
+            B. 9 Dokumen Wajib (9)
+          </button>
+        </div>
+
+        <!-- List A: Keamanan Prosedur -->
+        <div id="checklist-container-prosedur" class="space-y-2.5"></div>
+
+        <!-- List B: 9 Dokumen Wajib -->
+        <div id="checklist-container-dokumen" class="space-y-2.5 hidden"></div>
+
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- PAGE 3: TANYA JAWAB, RED FLAG & ZERO COST                           -->
+      <!-- =================================================================== -->
+      <section id="page-tanya" class="tab-page space-y-4">
+
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Tanya Jawab & Red Flag</h2>
+          <p class="text-xs text-slate-500">Cari info cepat seputar visa, gaji, dan modus penipuan</p>
+        </div>
+
+        <!-- Live Search Box -->
+        <div class="relative">
+          <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input
+            id="qa-search"
+            type="text"
+            oninput="filterQAContent()"
+            placeholder='Ketik kata kunci: "visa", "gaji", "potong", "paspor"...'
+            class="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-9 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 shadow-sm"
+          />
+          <button id="qa-clear-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-lg font-bold px-1">×</button>
+        </div>
+
+        <!-- No results state -->
+        <div id="qa-no-results" class="hidden text-center py-8 bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="text-3xl mb-2">🔍</p>
+          <p class="text-sm font-bold text-slate-700">Kata kunci tidak ditemukan</p>
+          <p class="text-xs text-slate-500 mt-1">Coba kata lain seperti "visa", "gaji", "biaya", atau "calo".</p>
+        </div>
+
+        <!-- RED FLAG CARD -->
+        <div class="searchable-section bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 shadow-sm" data-keywords="red flag bahaya tipu penipuan calo rekening uang muka cepat online scamming admin cs operator tahan dokumen ktp ijazah">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-xl">🚩</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-rose-800 uppercase tracking-wide">Tanda Bahaya (Red Flag)</h3>
+              <p class="text-[11px] text-rose-600 font-medium">Langsung curiga kalau ketemu tanda ini!</p>
+            </div>
+          </div>
+          <ul class="space-y-2 text-xs text-rose-900 leading-relaxed">
+            <li class="flex items-start gap-2 bg-white/70 p-2.5 rounded-xl">
+              <span class="text-rose-500 font-bold shrink-0">✕</span>
+              <span><strong>Janji berangkat cepat tanpa ribet:</strong> Terbang dalam hitungan hari tanpa pelatihan, tes kesehatan, atau izin desa.</span>
+            </li>
+            <li class="flex items-start gap-2 bg-white/70 p-2.5 rounded-xl">
+              <span class="text-rose-500 font-bold shrink-0">✕</span>
+              <span><strong>Minta transfer ke rekening pribadi calo:</strong> Transaksi resmi hanya lewat mekanisme transparan P3MI dengan kuitansi resmi.</span>
+            </li>
+            <li class="flex items-start gap-2 bg-white/70 p-2.5 rounded-xl">
+              <span class="text-rose-500 font-bold shrink-0">✕</span>
+              <span><strong>Gaji tidak masuk akal ("Admin/CS/Operator"):</strong> Di negara tanpa perjanjian resmi (modus jebakan <em>online scamming</em>).</span>
+            </li>
+            <li class="flex items-start gap-2 bg-white/70 p-2.5 rounded-xl">
+              <span class="text-rose-500 font-bold shrink-0">✕</span>
+              <span><strong>Menahan dokumen asli sebagai jaminan:</strong> Agensi dilarang menahan KTP, KK, atau Ijazah asli Anda.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ZERO COST CARD -->
+        <div class="searchable-section bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 shadow-sm" data-keywords="zero cost gratis biaya bebas potong gaji art baby sitter caregiver supir masak cleaning service tiket visa paspor skck bpjs medical">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="text-xl">💚</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-emerald-900">Aturan Pembebasan Biaya (Zero Cost)</h3>
+              <p class="text-[11px] text-emerald-700 font-medium">Peraturan BP2MI No. 9 Tahun 2020</p>
+            </div>
+          </div>
+
+          <p class="text-xs font-bold text-emerald-900 mb-1.5">10 Jabatan Sektor Domestik Bebas Biaya:</p>
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <span class="bg-white text-emerald-800 border border-emerald-200 text-[11px] font-medium px-2 py-1 rounded-lg">ART</span>
+            <span class="bg-white text-emerald-800 border border-emerald-200 text-[11px] font-medium px-2 py-1 rounded-lg">Baby Sitter</span>
+            <span class="bg-white text-emerald-800 border border-emerald-200 text-[11px] font-medium px-2 py-1 rounded-lg">Caregiver Lansia</span>
+            <span class="bg-white text-emerald-800 border border-emerald-200 text-[11px] font-medium px-2 py-1 rounded-lg">Juru Masak</span>
+            <span class="bg-white text-emerald-800 border border-emerald-200 text-[11px] font-medium px-2 py-1 rounded-lg">Supir Keluarga</span>
+            <span class="bg-white text-emerald-800 border border-emerald-200 text-[11px] font-medium px-2 py-1 rounded-lg">Perawat Taman</span>
+            <span class="bg-white text-emerald-800 border border-emerald-200 text-[11px] font-medium px-2 py-1 rounded-lg">Pengasuh Anak</span>
+            <span class="bg-white text-emerald-800 border border-emerald-200 text-[11px] font-medium px-2 py-1 rounded-lg">ART + Pengasuh</span>
+            <span class="bg-white text-emerald-800 border border-emerald-200 text-[11px] font-medium px-2 py-1 rounded-lg">Cleaning Service</span>
+            <span class="bg-white text-emerald-800 border border-emerald-200 text-[11px] font-medium px-2 py-1 rounded-lg">Pekerja Ladang*</span>
+          </div>
+
+          <p class="text-xs font-bold text-emerald-900 mb-1.5">Komponen yang TIDAK BOLEH dibebankan ke pekerja:</p>
+          <ul class="grid grid-cols-2 gap-1.5 text-[11px] text-emerald-900">
+            <li class="bg-white/70 px-2 py-1.5 rounded-lg">✓ Tiket PP</li>
+            <li class="bg-white/70 px-2 py-1.5 rounded-lg">✓ Visa Kerja</li>
+            <li class="bg-white/70 px-2 py-1.5 rounded-lg">✓ Pelatihan & Sertifikasi</li>
+            <li class="bg-white/70 px-2 py-1.5 rounded-lg">✓ Jasa Agen</li>
+            <li class="bg-white/70 px-2 py-1.5 rounded-lg">✓ Penggantian Paspor</li>
+            <li class="bg-white/70 px-2 py-1.5 rounded-lg">✓ SKCK</li>
+            <li class="bg-white/70 px-2 py-1.5 rounded-lg">✓ BPJS Ketenagakerjaan</li>
+            <li class="bg-white/70 px-2 py-1.5 rounded-lg">✓ Medical Check-Up</li>
+            <li class="bg-white/70 px-2 py-1.5 rounded-lg">✓ Akomodasi Pelatihan</li>
+            <li class="bg-white/70 px-2 py-1.5 rounded-lg">✓ Transportasi Lokal</li>
+          </ul>
+          <p class="text-[10px] text-emerald-700 mt-2 italic">*Sesuai skema perjanjian negara tujuan.</p>
+        </div>
+
+        <!-- Q&A ACCORDIONS -->
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900 pt-1">Pertanyaan Paling Sering Ditanyakan</h3>
+
+          <div class="searchable-section accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-keywords="visa turis kunjungan diubah kerja penjara denda deportasi blacklist">
+            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left active:bg-slate-50">
+              <span class="text-sm font-bold text-slate-800 pr-2">Kata calo, berangkat pakai Visa Turis dulu saja nanti di sana diubah jadi Visa Kerja. Boleh?</span>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                <span class="inline-block bg-rose-100 text-rose-700 font-bold text-xs px-2 py-0.5 rounded mb-1.5">JANGAN PERNAH!</span>
+                <p>Ini modus penipuan paling klasik. Di negara tujuan Anda akan dianggap pendatang ilegal. Risikonya sangat berat: <strong>penjara, denda besar, deportasi, dan di-blacklist</strong> tidak bisa masuk lagi.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="searchable-section accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-keywords="potong gaji biaya penempatan utang agensi zero cost">
+            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left active:bg-slate-50">
+              <span class="text-sm font-bold text-slate-800 pr-2">Apakah agensi boleh memotong gaji saya berbulan-bulan dengan alasan biaya penempatan?</span>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                Hati-hati! Cek dulu jenis pekerjaan Anda. Untuk 10 jabatan sektor domestik, berlaku aturan <strong>Zero Cost (bebas biaya)</strong>. Untuk sektor lain, rinciannya harus transparan, ada batas maksimal resmi, dan <strong>dilarang keras</strong> menggunakan sistem jeratan utang.
+              </div>
+            </div>
+          </div>
+
+          <div class="searchable-section accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-keywords="wa whatsapp facebook fb gaji tinggi tanpa ijazah tppo tipu online scam">
+            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left active:bg-slate-50">
+              <span class="text-sm font-bold text-slate-800 pr-2">Saya ditawari kerja lewat WA/Facebook bergaji sangat tinggi tanpa perlu ijazah. Aman?</span>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                <span class="inline-block bg-amber-100 text-amber-800 font-bold text-xs px-2 py-0.5 rounded mb-1.5">TANDA BAHAYA (RED FLAG)</span>
+                <p>Penempatan resmi <strong>tidak pernah</strong> dilakukan lewat nomor pribadi/calo media sosial tanpa melalui Disnaker/P3MI resmi. Modus ini sering berujung pada <strong>perdagangan orang (TPPO)</strong> atau kerja paksa.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="searchable-section accordion-item bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-keywords="cek lowongan resmi asli p3mi sip2mi siskop2mi">
+            <button type="button" onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-4 text-left active:bg-slate-50">
+              <span class="text-sm font-bold text-slate-800 pr-2">Bagaimana cara memastikan lowongan kerja di P3MI tersebut benar-benar asli?</span>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-4 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                Minta nomor <strong>SIP2MI</strong> (Surat Izin Perekrutan Pekerja Migran Indonesia) untuk lowongan tersebut. Jika agensi tidak bisa menunjukkannya, berarti lowongan itu <strong>ilegal</strong>. Anda juga bisa mengeceknya langsung di portal resmi <strong>SISKOP2MI</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- PAGE 4: DARURAT & CEK RESMI                                         -->
+      <!-- =================================================================== -->
+      <section id="page-darurat" class="tab-page space-y-4">
+
+        <div class="bg-rose-600 text-white rounded-2xl p-4 shadow-md">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">🆘</div>
+            <div>
+              <h2 class="text-lg font-extrabold leading-tight">Kontak Darurat & Pengaduan</h2>
+              <p class="text-xs text-rose-100">Simpan nomor ini. Klik tombol untuk langsung menelepon.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tap-to-Call Cards -->
+        <div class="space-y-2.5">
+          <!-- Call Center Dalam Negeri -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded">Bebas Pulsa • 24 Jam</span>
+              <h3 class="text-sm font-bold text-slate-900 mt-1">Call Center BP2MI / KP2MI</h3>
+              <p class="text-xs text-slate-500">Dalam Negeri: <strong class="text-slate-800">0800-1000</strong></p>
+            </div>
+            <a href="tel:08001000" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm active:scale-95 transition shrink-0">
+              📞 Telepon
+            </a>
+          </div>
+
+          <!-- Call Center Luar Negeri -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded">Dari Luar Negeri</span>
+              <h3 class="text-sm font-bold text-slate-900 mt-1">Call Center Internasional</h3>
+              <p class="text-xs text-slate-500"><strong class="text-slate-800">+62-21-2924-4800</strong></p>
+            </div>
+            <a href="tel:+622129244800" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm active:scale-95 transition shrink-0">
+              📞 Telepon
+            </a>
+          </div>
+
+          <!-- Polisi 110 -->
+          <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-sm flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded">TPPO / Calo Ilegal</span>
+              <h3 class="text-sm font-bold text-slate-900 mt-1">Layanan Darurat Polri</h3>
+              <p class="text-xs text-slate-500">Nomor: <strong class="text-slate-800">110</strong></p>
+            </div>
+            <a href="tel:110" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm active:scale-95 transition shrink-0">
+              🚨 110
+            </a>
+          </div>
+
+          <!-- Email Pengaduan -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Email Pengaduan</span>
+              <h3 class="text-sm font-bold text-slate-900 mt-1 truncate">halotki@bp2mi.go.id</h3>
+              <p class="text-xs text-slate-500">Kirim bukti / kronologi laporan</p>
+            </div>
+            <button onclick="copyText('halotki@bp2mi.go.id')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2.5 rounded-xl active:scale-95 transition shrink-0">
+              Salin
+            </button>
+          </div>
+        </div>
+
+        <!-- Digital Services Links -->
+        <div class="pt-2 space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900">Tautan Layanan Digital Resmi</h3>
+
+          <a href="https://siskop2mi.bp2mi.go.id" target="_blank" rel="noopener noreferrer" class="block bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-brand-400 active:scale-[0.99] transition">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg">🔎</div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900">Cek P3MI & Lowongan Resmi</h4>
+                  <p class="text-xs text-brand-700 font-medium">siskop2mi.bp2mi.go.id</p>
+                </div>
+              </div>
+              <span class="text-slate-400 text-lg">↗</span>
+            </div>
+          </a>
+
+          <a href="https://peduliwni.kemlu.go.id" target="_blank" rel="noopener noreferrer" class="block bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-brand-400 active:scale-[0.99] transition">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-lg">🌍</div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900">Lapor Diri Luar Negeri (Kemlu)</h4>
+                  <p class="text-xs text-blue-700 font-medium">peduliwni.kemlu.go.id</p>
+                </div>
+              </div>
+              <span class="text-slate-400 text-lg">↗</span>
+            </div>
+          </a>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-200/70 text-amber-800 flex items-center justify-center text-lg shrink-0">📱</div>
+              <div>
+                <h4 class="text-sm font-bold text-amber-900">Wajib Unduh: Aplikasi Safe Travel</h4>
+                <p class="text-xs text-amber-800 leading-relaxed mt-1">
+                  Aplikasi resmi Kementerian Luar Negeri RI. Tersedia <strong>alamat KBRI/KJRI terdekat</strong>, fitur lapor diri cepat, serta <strong>tombol panik darurat</strong> saat Anda berada di luar negeri.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 px-2 py-1.5 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-brand-700 bg-brand-50 transition">
+          <span class="text-xl leading-none mb-0.5">🏠</span>
+          <span class="text-[10px] font-bold">Beranda</span>
+        </button>
+        <button onclick="switchTab('checklist')" id="nav-checklist" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 transition relative">
+          <span class="text-xl leading-none mb-0.5">✅</span>
+          <span class="text-[10px] font-bold">Checklist</span>
+          <span id="nav-badge" class="hidden absolute top-1 right-3 bg-brand-600 text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('tanya')" id="nav-tanya" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 transition">
+          <span class="text-xl leading-none mb-0.5">❓</span>
+          <span class="text-[10px] font-bold">Tanya Jawab</span>
+        </button>
+        <button onclick="switchTab('darurat')" id="nav-darurat" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 transition">
+          <span class="text-xl leading-none mb-0.5">🆘</span>
+          <span class="text-[10px] font-bold">Darurat</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Custom Reset Confirmation Modal (No alert/confirm) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+      <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto mb-3">🔄</div>
+        <h3 class="text-base font-bold text-slate-900 mb-1">Reset Checklist?</h3>
+        <p class="text-xs text-slate-500 mb-4">Semua centang yang sudah Anda simpan akan kembali menjadi 0%.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeResetModal()" class="py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Batal</button>
+          <button onclick="confirmResetChecklist()" class="py-2.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition">Ya, Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="pointer-events-none opacity-0 translate-y-2 fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg">
+      Tersalin!
+    </div>
+
+  </div>
+
+  <!-- Vanilla JS Logic -->
+  <script>
+    // =========================================================================
+    // DATA CHECKLIST (16 Item: 7 Prosedur + 9 Dokumen Wajib)
+    // =========================================================================
+    const CHECKLIST_DATA = {
+      prosedur: [
+        { id: 'p1', text: 'Cek nama P3MI di SISKOP2MI (status Aktif).' },
+        { id: 'p2', text: 'Pastikan Visa adalah Visa Kerja (bukan Visa Turis/Kunjungan).' },
+        { id: 'p3', text: 'Sudah membaca & pegang salinan Perjanjian Kerja berbahasa Indonesia.' },
+        { id: 'p4', text: 'Izin keluarga ditandatangani Kepala Desa/Lurah.' },
+        { id: 'p5', text: 'Dokumen asli (KTP, KK, Ijazah) dipegang sendiri, bukan ditahan agensi.' },
+        { id: 'p6', text: 'Terdaftar BPJS Ketenagakerjaan (PMI).' },
+        { id: 'p7', text: 'Dijadwalkan ikut Orientasi Pra Pemberangkatan (OPP).' }
+      ],
+      dokumen: [
+        { id: 'd1', text: 'Surat Keterangan Status Perkawinan (desa/kelurahan).' },
+        { id: 'd2', text: 'Surat Izin Tertulis Keluarga (disahkan Kades/Lurah).' },
+        { id: 'd3', text: 'Sertifikat Kompetensi Kerja.' },
+        { id: 'd4', text: 'Surat Keterangan Sehat (Medical Check-Up klinik resmi).' },
+        { id: 'd5', text: 'Paspor RI (masa berlaku min 6–12 bulan).' },
+        { id: 'd6', text: 'Visa Kerja.' },
+        { id: 'd7', text: 'Perjanjian Penempatan (dengan P3MI).' },
+        { id: 'd8', text: 'Perjanjian Kerja (dengan majikan/perusahaan).' },
+        { id: 'd9', text: 'Kartu/Bukti Kepesertaan BPJS Ketenagakerjaan (PMI).' }
+      ]
+    };
+
+    const STORAGE_KEY = 'panduan_saku_pmi_checklist_v1';
+    let checkedState = {};
+
+    // Load saved state safely
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) checkedState = JSON.parse(saved);
+      } catch (e) {
+        checkedState = {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
+      } catch (e) {
+        // Ignore storage errors (e.g., private browsing quota)
+      }
+    }
+
+    // Render checklist items
+    function renderChecklist() {
+      ['prosedur', 'dokumen'].forEach(category => {
+        const container = document.getElementById(`checklist-container-${category}`);
+        container.innerHTML = '';
+        CHECKLIST_DATA[category].forEach(item => {
+          const isChecked = !!checkedState[item.id];
+          const label = document.createElement('label');
+          label.className = `flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition select-none shadow-sm ${
+            isChecked
+              ? 'bg-emerald-50/70 border-emerald-300'
+              : 'bg-white border-slate-200 hover:border-brand-300'
+          }`;
+          label.innerHTML = `
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${item.id}')" class="mt-0.5 w-5 h-5 accent-brand-600 rounded shrink-0 cursor-pointer" />
+            <span class="text-sm leading-snug ${isChecked ? 'line-through text-slate-400 font-medium' : 'text-slate-800 font-semibold'}">
+              ${item.text}
+            </span>
+          `;
+          container.appendChild(label);
+        });
+      });
+      updateProgressUI();
+    }
+
+    function toggleCheck(id) {
+      checkedState[id] = !checkedState[id];
+      saveState();
+      renderChecklist();
+    }
+
+    function updateProgressUI() {
+      const total = CHECKLIST_DATA.prosedur.length + CHECKLIST_DATA.dokumen.length;
+      const done = [...CHECKLIST_DATA.prosedur, ...CHECKLIST_DATA.dokumen].filter(i => checkedState[i.id]).length;
+      const pct = Math.round((done / total) * 100);
+
+      // Update Home card
+      document.getElementById('home-progress-text').textContent = `${pct}% (${done}/${total})`;
+      document.getElementById('home-progress-bar').style.width = `${pct}%`;
+
+      // Update Checklist page
+      document.getElementById('checklist-progress-pct').textContent = `${pct}%`;
+      document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+      document.getElementById('checklist-count-label').textContent = `${done} dari ${total} item selesai`;
+
+      const statusLabel = document.getElementById('checklist-status-label');
+      if (pct === 0) statusLabel.textContent = 'Mulai centang satu per satu!';
+      else if (pct < 50) statusLabel.textContent = 'Bagus! Lanjutkan terus 👍';
+      else if (pct < 100) statusLabel.textContent = 'Hampir lengkap, sedikit lagi! 💪';
+      else statusLabel.textContent = 'Hebat! Semua syarat aman terpenuhi 🎉';
+
+      // Update Bottom Nav badge
+      const badge = document.getElementById('nav-badge');
+      if (done > 0) {
+        badge.textContent = `${done}/${total}`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // Subtab switcher inside Checklist
+    function switchChecklistSubtab(type) {
+      const isProsedur = type === 'prosedur';
+      document.getElementById('checklist-container-prosedur').classList.toggle('hidden', !isProsedur);
+      document.getElementById('checklist-container-dokumen').classList.toggle('hidden', isProsedur);
+
+      const btnP = document.getElementById('subtab-prosedur');
+      const btnD = document.getElementById('subtab-dokumen');
+
+      if (isProsedur) {
+        btnP.className = 'text-xs font-bold py-2.5 rounded-lg bg-white text-brand-900 shadow-sm transition';
+        btnD.className = 'text-xs font-bold py-2.5 rounded-lg text-slate-600 transition';
+      } else {
+        btnD.className = 'text-xs font-bold py-2.5 rounded-lg bg-white text-brand-900 shadow-sm transition';
+        btnP.className = 'text-xs font-bold py-2.5 rounded-lg text-slate-600 transition';
+      }
+    }
+
+    // Reset modal controls
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+    function confirmResetChecklist() {
+      checkedState = {};
+      saveState();
+      renderChecklist();
+      closeResetModal();
+      showToast('Checklist berhasil di-reset');
+    }
+
+    // =========================================================================
+    // NAVIGATION & ACCORDIONS
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.getElementById(`page-${tabId}`).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-brand-700', 'bg-brand-50');
+        btn.classList.add('text-slate-500');
+      });
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      activeBtn.classList.add('text-brand-700', 'bg-brand-50');
+      activeBtn.classList.remove('text-slate-500');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleAccordion(btn) {
+      const item = btn.closest('.accordion-item');
+      item.classList.toggle('open');
+    }
+
+    // =========================================================================
+    // LIVE SEARCH (Tanya Jawab, Red Flag & Zero Cost)
+    // =========================================================================
+    function filterQAContent() {
+      const input = document.getElementById('qa-search');
+      const clearBtn = document.getElementById('qa-clear-btn');
+      const query = input.value.trim().toLowerCase();
+
+      clearBtn.classList.toggle('hidden', query.length === 0);
+
+      const sections = document.querySelectorAll('#page-tanya .searchable-section');
+      let visibleCount = 0;
+
+      sections.forEach(sec => {
+        const keywords = (sec.getAttribute('data-keywords') || '').toLowerCase();
+        const text = sec.textContent.toLowerCase();
+        if (!query || keywords.includes(query) || text.includes(query)) {
+          sec.classList.remove('hidden');
+          visibleCount++;
+          // Auto-open accordion if user is actively searching
+          if (query && sec.classList.contains('accordion-item')) {
+            sec.classList.add('open');
+          }
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('qa-no-results').classList.toggle('hidden', visibleCount > 0);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('qa-search');
+      input.value = '';
+      filterQAContent();
+      input.focus();
+    }
+
+    // =========================================================================
+    // UTILITIES (Copy to Clipboard & Toast)
+    // =========================================================================
+    function copyText(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Disalin: ${text}`);
+      } catch (err) {
+        showToast('Gagal menyalin');
+      }
+      document.body.removeChild(temp);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    // Initialize app on load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderChecklist();
+    });
+  </script>
+</body>
+</html>
